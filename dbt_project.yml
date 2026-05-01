@@ -1,0 +1,32 @@
+name: 'clearbank__analytics'
+version: '1.0.0'
+profile: 'clearbank_analytics'
+
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+models:
+  clearbank__analytics:
+    base:
+      +materialized: view
+      +schema: base
+
+    prep:
+      +materialized: view
+      +schema: prep
+
+    dimensional:
+      +materialized: table
+      +schema: dimensional
+
+    present:
+      +materialized: table
+      +schema: present
