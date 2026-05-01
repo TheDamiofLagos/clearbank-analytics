@@ -1,0 +1,27 @@
+version: 2
+
+models:
+  - name: base_cards
+    description: "1:1 mirror of raw.cards. status renamed to card_status."
+    columns:
+      - name: card_id
+        description: "Primary key."
+        tests:
+          - not_null
+          - unique
+      - name: account_id
+        description: "Foreign key to raw.accounts."
+        tests:
+          - not_null
+      - name: customer_id
+        description: "Foreign key to raw.customers."
+        tests:
+          - not_null
+      - name: card_type
+        description: "Accepted values: debit."
+      - name: card_status
+        description: "Accepted values: active, blocked, expired, cancelled."
+      - name: issued_date
+      - name: expiry_date
+      - name: created_at
+      - name: updated_at

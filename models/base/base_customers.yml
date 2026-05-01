@@ -1,0 +1,24 @@
+version: 2
+
+models:
+  - name: base_customers
+    description: "1:1 mirror of raw.customers. Column renames only — no casting, no logic."
+    columns:
+      - name: customer_id
+        description: "Primary key."
+        tests:
+          - not_null
+          - unique
+      - name: first_name
+      - name: last_name
+      - name: email
+      - name: phone_number
+      - name: date_of_birth
+      - name: address_line_1
+      - name: address_line_2
+      - name: city
+      - name: country
+      - name: kyc_status
+        description: "KYC verification state. Accepted values: pending, verified, rejected."
+      - name: created_at
+      - name: updated_at

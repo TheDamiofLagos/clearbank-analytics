@@ -1,0 +1,27 @@
+version: 2
+
+models:
+  - name: base_transactions
+    description: "1:1 mirror of raw.transactions. amount renamed to transaction_amount."
+    columns:
+      - name: transaction_id
+        description: "Primary key. Unique and immutable once created."
+        tests:
+          - not_null
+          - unique
+      - name: account_id
+        description: "Foreign key to raw.accounts."
+        tests:
+          - not_null
+      - name: customer_id
+        description: "Foreign key to raw.customers."
+        tests:
+          - not_null
+      - name: transaction_date
+      - name: transaction_type
+        description: "Accepted values: debit, credit, reversal."
+      - name: transaction_amount
+        description: "Always positive at source. Economic direction derived from transaction_type."
+      - name: currency
+      - name: description
+      - name: created_at

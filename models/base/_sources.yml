@@ -1,0 +1,141 @@
+version: 2
+
+sources:
+  - name: clearbank_raw
+    database: clearbank_analytics_raw
+    schema: raw
+    description: "Raw operational data from ClearBank's core banking system. These tables are pre-populated in Snowflake and must never be written to by dbt models."
+
+    tables:
+      - name: customers
+        description: "One row per customer. Contains personal details, contact information, and KYC verification status. updated_at tracks any change to the customer record."
+        freshness:
+          warn_after: { count: 24, period: hour }
+          error_after: { count: 48, period: hour }
+        loaded_at_field: updated_at
+        columns:
+          - name: customer_id
+            description: "Primary key. Unique identifier for each customer."
+          - name: first_name
+          - name: last_name
+          - name: email
+          - name: phone_number
+          - name: date_of_birth
+          - name: address_line_1
+          - name: address_line_2
+          - name: city
+          - name: country
+          - name: kyc_status
+            description: "KYC verification state. Accepted values: pending, verified, rejected."
+          - name: created_at
+          - name: updated_at
+
+      - name: accounts
+        description: "One row per account. A customer may hold multiple accounts. Tracks account type, currency, and lifecycle status."
+        freshness:
+          warn_after: { count: 24, period: hour }
+          error_after: { count: 48, period: hour }
+        loaded_at_field: updated_at
+        columns:
+          - name: account_id
+            description: "Primary key. Unique identifier for each account."
+          - name: customer_id
+            description: "Foreign key to raw.customers."
+          - name: account_type
+            description: "Accepted values: current, savings."
+          - name: currency
+          - name: status
+            description: "Account lifecycle status. Accepted values: active, dormant, closed."
+          - name: opened_date
+          - name: closed_date
+            description: "Null for all active accounts."
+          - name: created_at
+          - name: updated_at
+
+      - name: transactions
+        description: "One row per transaction event. Reversals are separate rows with transaction_type = reversal. amount is always positive — direction is inferred from transaction_type."
+        freshness:
+          warn_after: { count: 24, period: hour }
+          error_after: { count: 48, period: hour }
+        loaded_at_field: created_at
+        columns:
+          - name: transaction_id
+            description: "Primary key. Unique and immutable once created."
+          - name: account_id
+            description: "Foreign key to raw.accounts."
+          - name: customer_id
+            description: "Foreign key to raw.customers."
+          - name: transaction_date
+          - name: transaction_type
+            description: "Accepted values: debit, credit, reversal."
+          - name: amount
+            description: "Always positive. Economic direction derived from transaction_type."
+          - name: currency
+          - name: description
+          - name: created_at
+
+      - name: loans
+        description: "One row per loan application. Tracks the full loan lifecycle from application through disbursement to closure or default."
+        freshness:
+          warn_after: { count: 24, period: hour }
+          error_after: { count: 48, period: hour }
+        loaded_at_field: updated_at
+        columns:
+          - name: loan_id
+            description: "Primary key. Unique identifier for each loan."
+          - name: customer_id
+            description: "Foreign key to raw.customers."
+          - name: product_type
+          - name: applied_amount
+          - name: approved_amount
+          - name: disbursed_amount
+            description: "Null when status is applied or approved."
+          - name: status
+            description: "Accepted values: applied, approved, disbursed, closed, defaulted."
+          - name: application_date
+          - name: approval_date
+          - name: disbursement_date
+          - name: created_at
+          - name: updated_at
+
+      - name: loan_repayments
+        description: "One row per repayment event. Reversed repayments remain in the table with status = reversed and are excluded from balance calculations."
+        freshness:
+          warn_after: { count: 24, period: hour }
+          error_after: { count: 48, period: hour }
+        loaded_at_field: updated_at
+        columns:
+          - name: repayment_id
+            description: "Primary key. Unique identifier for each repayment event."
+          - name: loan_id
+            description: "Foreign key to raw.loans."
+          - name: customer_id
+            description: "Foreign key to raw.customers."
+          - name: repayment_date
+          - name: amount
+          - name: status
+            description: "Accepted values: successful, reversed, pending."
+          - name: created_at
+          - name: updated_at
+
+      - name: cards
+        description: "One row per card issued. A customer may hold multiple cards across multiple accounts. Only debit cards are issued by ClearBank."
+        freshness:
+          warn_after: { count: 24, period: hour }
+          error_after: { count: 48, period: hour }
+        loaded_at_field: updated_at
+        columns:
+          - name: card_id
+            description: "Primary key. Unique identifier for each card."
+          - name: account_id
+            description: "Foreign key to raw.accounts."
+          - name: customer_id
+            description: "Foreign key to raw.customers."
+          - name: card_type
+            description: "Accepted values: debit."
+          - name: status
+            description: "Accepted values: active, blocked, expired, cancelled."
+          - name: issued_date
+          - name: expiry_date
+          - name: created_at
+          - name: updated_at

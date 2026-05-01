@@ -1,0 +1,27 @@
+version: 2
+
+models:
+  - name: base_loans
+    description: "1:1 mirror of raw.loans. status renamed to loan_status."
+    columns:
+      - name: loan_id
+        description: "Primary key."
+        tests:
+          - not_null
+          - unique
+      - name: customer_id
+        description: "Foreign key to raw.customers."
+        tests:
+          - not_null
+      - name: product_type
+      - name: applied_amount
+      - name: approved_amount
+      - name: disbursed_amount
+        description: "Null when loan_status is applied or approved."
+      - name: loan_status
+        description: "Accepted values: applied, approved, disbursed, closed, defaulted."
+      - name: application_date
+      - name: approval_date
+      - name: disbursement_date
+      - name: created_at
+      - name: updated_at

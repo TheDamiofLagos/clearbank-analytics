@@ -1,0 +1,25 @@
+version: 2
+
+models:
+  - name: base_accounts
+    description: "1:1 mirror of raw.accounts. status renamed to account_status."
+    columns:
+      - name: account_id
+        description: "Primary key."
+        tests:
+          - not_null
+          - unique
+      - name: customer_id
+        description: "Foreign key to raw.customers."
+        tests:
+          - not_null
+      - name: account_type
+        description: "Accepted values: current, savings."
+      - name: currency
+      - name: account_status
+        description: "Account lifecycle status. Accepted values: active, dormant, closed."
+      - name: opened_date
+      - name: closed_date
+        description: "Null for all active accounts."
+      - name: created_at
+      - name: updated_at

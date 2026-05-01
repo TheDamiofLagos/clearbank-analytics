@@ -1,0 +1,25 @@
+version: 2
+
+models:
+  - name: base_loan_repayments
+    description: "1:1 mirror of raw.loan_repayments. amount renamed to repayment_amount, status renamed to repayment_status."
+    columns:
+      - name: repayment_id
+        description: "Primary key."
+        tests:
+          - not_null
+          - unique
+      - name: loan_id
+        description: "Foreign key to raw.loans."
+        tests:
+          - not_null
+      - name: customer_id
+        description: "Foreign key to raw.customers."
+        tests:
+          - not_null
+      - name: repayment_date
+      - name: repayment_amount
+      - name: repayment_status
+        description: "Accepted values: successful, reversed, pending."
+      - name: created_at
+      - name: updated_at
